@@ -1,0 +1,10 @@
+data/lists/
+data/batches_in/
+data/batches/
+data/master_list.json
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.sync-secret*
+test-results/
