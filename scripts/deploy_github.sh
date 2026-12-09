@@ -30,19 +30,16 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "Warning: uncommitted changes present; please commit before deploying." >&2
 fi
 
-if ! git remote get-url origin >/dev/null 2>&1; then
-  if gh repo view "${OWNER}/${REPO_NAME}" >/dev/null 2>&1; then
-    git remote add origin "https://github.com/${OWNER}/${REPO_NAME}.git"
-  else
-    gh repo create "$REPO_NAME" --public --source=. --remote=origin --description "FlowWords — Daily 30-Min FSRS Vocabulary & Spoken English PWA"
-  fi
+REMOTE_URL="https://github.com/${OWNER}/${REPO_NAME}.git"
+if ! gh repo view "${OWNER}/${REPO_NAME}" >/dev/null 2>&1; then
+  gh repo create "${OWNER}/${REPO_NAME}" --public --description "FlowWords — Daily 30-Min FSRS Vocabulary & Spoken English PWA"
 fi
 
 # Ensure gh credential helper works for HTTPS pushes
 gh auth setup-git
 
-echo "Pushing HEAD to origin/main..."
-git push -u origin HEAD:main
+echo "Pushing HEAD to ${REMOTE_URL} (main)..."
+git push "$REMOTE_URL" HEAD:main
 
 echo "Enabling GitHub Pages on main / ..."
 if gh api "repos/${OWNER}/${REPO_NAME}/pages" >/dev/null 2>&1; then
